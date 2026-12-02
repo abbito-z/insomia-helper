@@ -1,0 +1,44 @@
+[
+  {
+    "id": "mindful-body-scan-sleep",
+    "title": "Body scan to prepare for sleep",
+    "source": "Mindful.org",
+    "description": "A guided body scan that relaxes you from head to toe before sleep.",
+    "url": "https://www.mindful.org/a-body-scan-meditation-to-help-you-sleep/"
+  },
+  {
+    "id": "nhs-breathing",
+    "title": "Calming breathing exercise",
+    "source": "NHS",
+    "description": "A simple slow-breathing exercise you can do lying in bed.",
+    "url": "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"
+  },
+  {
+    "id": "ucla-guided",
+    "title": "UCLA guided meditations",
+    "source": "UCLA Mindful",
+    "description": "Free short guided meditations, including one made for sleep.",
+    "url": "https://www.uclahealth.org/uclamindful/guided-meditations"
+  },
+  {
+    "id": "berkeley-body-scan",
+    "title": "Body scan practice",
+    "source": "Greater Good in Action (UC Berkeley)",
+    "description": "Step-by-step body scan with guided audio.",
+    "url": "https://ggia.berkeley.edu/practice/body_scan_meditation"
+  },
+  {
+    "id": "free-mindfulness",
+    "title": "Free mindfulness recordings",
+    "source": "The Free Mindfulness Project",
+    "description": "Free guided recordings, including body scans and breathing.",
+    "url": "https://www.freemindfulness.org/download"
+  },
+  {
+    "id": "insight-timer-sleep",
+    "title": "Sleep meditations",
+    "source": "Insight Timer",
+    "description": "A large free library of sleep meditations.",
+    "url": "https://insighttimer.com/meditation-topics/sleep"
+  }
+]
