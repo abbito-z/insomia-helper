@@ -25,7 +25,18 @@ podman build -t insomia-helper .
 podman run --rm -p 8080:80 insomia-helper   # then open http://localhost:8080
 ```
 
-> The app code and Containerfile are being added in upcoming PRs; see GitHub Issues.
+The container builds the web version and serves it with nginx. The phone version runs through Expo Go only.
+
+Run the tests:
+
+```bash
+npm test
+```
+
+### Troubleshooting
+
+- **`Cannot find module 'metro/...'` when starting Expo:** delete `node_modules` and run `npm ci`.
+- **Container runs but `http://localhost:8080` won't load on Windows:** Podman's WSL machine may not be forwarding `localhost`. Open the machine's address instead. Run `wsl -d podman-machine-default ip -4 addr show eth0` to find it, then open `http://<that address>:8080`.
 
 ## How to use it
 
