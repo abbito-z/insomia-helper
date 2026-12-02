@@ -1,5 +1,6 @@
 import { Alert, FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { loadMeditations, type Meditation } from "../meditations";
+import { colors } from "../theme";
 
 const meditations = loadMeditations();
 
@@ -11,10 +12,19 @@ async function openMeditation(meditation: Meditation) {
   }
 }
 
-export default function MeditationList() {
+type Props = {
+  onOpenSettings: () => void;
+};
+
+export default function MeditationList({ onOpenSettings }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>Can't sleep?</Text>
+      <View style={styles.header}>
+        <Text style={styles.heading}>Can't sleep?</Text>
+        <Pressable accessibilityRole="button" onPress={onOpenSettings} hitSlop={12}>
+          <Text style={styles.settings}>Settings</Text>
+        </Pressable>
+      </View>
       <Text style={styles.subheading}>Pick a meditation instead of scrolling.</Text>
       <FlatList
         data={meditations}
@@ -38,14 +48,16 @@ export default function MeditationList() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0b1020", paddingTop: 64, paddingHorizontal: 20 },
-  heading: { color: "#e6e8f0", fontSize: 28, fontWeight: "600" },
-  subheading: { color: "#9aa3bd", fontSize: 16, marginTop: 4, marginBottom: 16 },
+  container: { flex: 1, backgroundColor: colors.background, paddingTop: 64, paddingHorizontal: 20 },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  heading: { color: colors.text, fontSize: 28, fontWeight: "600" },
+  settings: { color: colors.accent, fontSize: 16 },
+  subheading: { color: colors.textMuted, fontSize: 16, marginTop: 4, marginBottom: 16 },
   list: { paddingBottom: 32, gap: 12 },
-  card: { backgroundColor: "#161c33", borderRadius: 12, padding: 16 },
-  cardPressed: { backgroundColor: "#1f2747" },
-  title: { color: "#e6e8f0", fontSize: 18, fontWeight: "500" },
-  description: { color: "#b6bdd3", fontSize: 14, marginTop: 4 },
-  source: { color: "#7d86a3", fontSize: 12, marginTop: 8 },
-  empty: { color: "#9aa3bd", fontSize: 16 },
+  card: { backgroundColor: colors.card, borderRadius: 12, padding: 16 },
+  cardPressed: { backgroundColor: colors.cardPressed },
+  title: { color: colors.text, fontSize: 18, fontWeight: "500" },
+  description: { color: colors.textSoft, fontSize: 14, marginTop: 4 },
+  source: { color: colors.textFaint, fontSize: 12, marginTop: 8 },
+  empty: { color: colors.textMuted, fontSize: 16 },
 });
