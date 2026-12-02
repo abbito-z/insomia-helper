@@ -29,9 +29,12 @@ podman run --rm -p 8080:80 insomia-helper   # then open http://localhost:8080
 
 ## How to use it
 
-1. On first launch, open **Settings** and choose your night window (for example 11:00 PM to 5:00 AM).
-2. Open the app during that window: the first screen is the meditation list.
-3. Tap a meditation to open it. Outside the window, the app shows a short "not night time" screen with a **Browse anyway** button.
+1. On first launch the app asks for your night window in 24-hour time, for example start `23:00` and end `05:00`. Windows that cross midnight work.
+2. Open the app (or switch back to it) during that window: the first screen is the meditation list.
+3. Tap a meditation to open its YouTube playlist or library. Outside the window, the app shows a short "not night time" screen with **Browse anyway** and **Change night window** buttons.
+4. Change the window any time from **Settings** on the meditation list.
+
+Example: with a window of `23:00` to `05:00`, opening the app at 2:10 AM shows "Can't sleep?" and the list; opening it at 2:10 PM shows "It's not night time yet". Typing `25:00` shows "Use 24-hour times like 23:00 and 05:30." instead of saving.
 
 ## Settings
 
@@ -39,7 +42,7 @@ podman run --rm -p 8080:80 insomia-helper   # then open http://localhost:8080
 | --- | --- | --- |
 | Night window start / end | Hours when the meditation list is shown first | none; you choose on first launch |
 
-There are no API keys, accounts, or secrets.
+The window is saved on your device only. There are no API keys, accounts, or secrets.
 
 ## Limits
 
