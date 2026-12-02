@@ -1,7 +1,7 @@
 # SPEC
 
 ## Problem
-People who can't sleep pick up their phone at night and end up scrolling. They'd be better off with a calming meditation as the first thing they see.
+When I can't sleep, I pick up my phone and end up scrolling. I'd be better off with a calming meditation as the first thing I see.
 
 ## Target user
 Someone with trouble sleeping who is willing to choose the hours when they want help.

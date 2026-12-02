@@ -1,6 +1,6 @@
 # insomia-helper
 
-> **People who can't sleep** waste time scrolling when they pick up their phone at night. The smallest version is **a mobile app** that **opens to a short list of preselected meditations when you open it during a night window you choose**.
+> **When I can't sleep, I pick up my phone** and waste time scrolling. The smallest version is **a mobile app** that **opens to a short list of preselected meditations when I open it during a night window I choose**.
 
 ## Prerequisites
 
