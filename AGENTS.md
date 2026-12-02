@@ -2,9 +2,11 @@
 
 Constraints for AI coding agents working in this repo.
 
-- Language/framework: TODO
-- Never put secrets (API keys, tokens, passwords) in the repo; use environment variables.
-- Keep changes small: one issue per change, small enough for one PR.
+- Stack: Expo (React Native) + TypeScript. Do not switch frameworks.
+- Keep it small: only what README.md and SPEC.md describe. Do not add features that are out of scope (no login, no backend, no LLM).
+- The night window is chosen by the user in Settings. Never hard-code night hours in logic or defaults.
+- Meditations come only from `data/meditations.json`. Link to free public content; do not commit audio or video files.
+- Never put secrets (API keys, tokens, passwords) in the repo. Commit `.env.example` instead of `.env` if a setting is ever needed.
+- One issue per branch and PR. Work on a branch and merge to `main` through a pull request. Use descriptive commit messages.
 - Explain any command before running it.
-- Stay inside the scope in README.md and SPEC.md; do not add features that are out of scope.
-- If using a local model (llmman), read its address from a setting such as `MODEL_URL`; do not hard-code it.
+- Add or update tests for `isNight` whenever the window logic changes.
