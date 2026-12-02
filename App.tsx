@@ -1,6 +1,8 @@
+import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, AppState, Platform, StyleSheet, View } from "react-native";
+import { isReminderTap, scheduleNightReminder, setUpNotificationHandler } from "./src/nightReminder";
 import type { NightWindow } from "./src/nightWindow";
 import MeditationList from "./src/screens/MeditationList";
 import NotNight from "./src/screens/NotNight";
@@ -8,6 +10,8 @@ import Settings from "./src/screens/Settings";
 import { loadWindow, saveWindow } from "./src/settingsStore";
 import { startScreen, type Screen } from "./src/startScreen";
 import { colors } from "./src/theme";
+
+setUpNotificationHandler();
 
 export default function App() {
   const [loaded, setLoaded] = useState(false);
@@ -25,9 +29,24 @@ export default function App() {
       windowRef.current = stored.window;
       setNightWindow(stored.window);
       setCorrupt(stored.corrupt);
-      showStartScreen(stored.window);
+      // Opened by tapping the night reminder: go straight to the meditations.
+      const openedFromReminder =
+        Platform.OS !== "web" && isReminderTap(Notifications.getLastNotificationResponse());
+      if (openedFromReminder && stored.window !== null) setScreen("list");
+      else showStartScreen(stored.window);
       setLoaded(true);
+      // Make sure the daily reminder exists for the saved window.
+      if (stored.window !== null) scheduleNightReminder(stored.window);
     });
+  }, []);
+
+  // Tapping the night reminder while the app is already running.
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      if (isReminderTap(response) && windowRef.current !== null) setScreen("list");
+    });
+    return () => sub.remove();
   }, []);
 
   // When the app comes back to the foreground (picking up the phone at night),
@@ -45,6 +64,13 @@ export default function App() {
     setNightWindow(next);
     setCorrupt(false);
     showStartScreen(next);
+    const reminder = await scheduleNightReminder(next);
+    if (reminder === "denied") {
+      Alert.alert(
+        "Notifications are off",
+        "Your night window is saved, but the app can't remind you. Turn on notifications in your phone's settings to get one at the start of your window.",
+      );
+    }
   }
 
   let content;
