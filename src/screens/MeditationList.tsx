@@ -1,20 +1,24 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import { useEffect, useState } from "react";
-import { Alert, FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { loadMeditations, type Meditation } from "../meditations";
+import { Alert, FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { loadMeditations } from "../meditations";
 import { deleteOwnAudio, KEEPS_FILES, pickOwnAudio } from "../ownAudioFiles";
-import { loadOwn, saveOwn, type OwnMeditation } from "../ownMeditations";
+import { loadOwn, saveOwn, type OwnFile, type OwnMeditation } from "../ownMeditations";
 import { colors } from "../theme";
+import { fallbackTitle, fetchYouTubeTitle, parseYouTubeLink } from "../youtubeLinks";
 
 const meditations = loadMeditations();
 
-async function openMeditation(meditation: Meditation) {
+async function openLink(url: string) {
   try {
-    await Linking.openURL(meditation.url);
+    await Linking.openURL(url);
   } catch {
     Alert.alert("Couldn't open this meditation", "Check your connection and try again.");
   }
 }
+
+/** On the web, picked files don't survive a reload, so only links are saved. */
+const keepable = (list: OwnMeditation[]) => (KEEPS_FILES ? list : list.filter((m) => m.kind === "link"));
 
 type Props = {
   onOpenSettings: () => void;
@@ -24,18 +28,46 @@ export default function MeditationList({ onOpenSettings }: Props) {
   const [own, setOwn] = useState<OwnMeditation[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [showLinkForm, setShowLinkForm] = useState(false);
+  const [linkInput, setLinkInput] = useState("");
+  const [titleInput, setTitleInput] = useState("");
+  const [addingLink, setAddingLink] = useState(false);
   const player = useAudioPlayer();
   const status = useAudioPlayerStatus(player);
 
   useEffect(() => {
     // Play even when the phone's silent switch is on.
     setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
-    if (KEEPS_FILES) loadOwn().then(setOwn);
+    loadOwn().then((list) => setOwn(keepable(list)));
   }, []);
 
   async function updateOwn(next: OwnMeditation[]) {
     setOwn(next);
-    if (KEEPS_FILES) await saveOwn(next).catch(() => setMessage("Couldn't save your list."));
+    await saveOwn(keepable(next)).catch(() => setMessage("Couldn't save your list."));
+  }
+
+  function closeLinkForm() {
+    setShowLinkForm(false);
+    setLinkInput("");
+    setTitleInput("");
+  }
+
+  async function addLink() {
+    setMessage(null);
+    const link = parseYouTubeLink(linkInput);
+    if (!link) {
+      setMessage("That isn't a YouTube video or playlist link. Copy it from YouTube's Share button.");
+      return;
+    }
+    if (own.some((m) => m.kind === "link" && m.url === link.url)) {
+      setMessage("That link is already in your meditations.");
+      return;
+    }
+    setAddingLink(true);
+    const title = titleInput.trim() || (await fetchYouTubeTitle(link)) || fallbackTitle(link);
+    setAddingLink(false);
+    await updateOwn([...own, { kind: "link", id: `link-${Date.now()}`, title, url: link.url }]);
+    closeLinkForm();
   }
 
   async function addOwn() {
@@ -50,11 +82,11 @@ export default function MeditationList({ onOpenSettings }: Props) {
       player.pause();
       setPlayingId(null);
     }
-    deleteOwnAudio(item);
+    if (item.kind === "file") deleteOwnAudio(item);
     await updateOwn(own.filter((m) => m.id !== item.id));
   }
 
-  function togglePlay(item: OwnMeditation) {
+  function togglePlay(item: OwnFile) {
     setMessage(null);
     try {
       if (playingId === item.id) {
@@ -74,6 +106,34 @@ export default function MeditationList({ onOpenSettings }: Props) {
     <View style={styles.ownSection}>
       <Text style={styles.sectionHeading}>Your meditations</Text>
       {own.map((item) => {
+        if (item.kind === "link") {
+          return (
+            <View key={item.id} style={styles.card}>
+              <Pressable accessibilityRole="link" onPress={() => openLink(item.url)}>
+                <Text style={styles.title}>{item.title}</Text>
+                <Text style={styles.source}>Your YouTube link</Text>
+              </Pressable>
+              <View style={styles.row}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${item.title}`}
+                  onPress={() => openLink(item.url)}
+                  style={styles.smallButton}
+                >
+                  <Text style={styles.smallButtonText}>Open</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${item.title}`}
+                  onPress={() => removeOwn(item)}
+                  hitSlop={8}
+                >
+                  <Text style={styles.remove}>Remove</Text>
+                </Pressable>
+              </View>
+            </View>
+          );
+        }
         const isPlaying = playingId === item.id && status.playing;
         return (
           <View key={item.id} style={styles.card}>
@@ -103,6 +163,56 @@ export default function MeditationList({ onOpenSettings }: Props) {
       <Pressable accessibilityRole="button" onPress={addOwn} style={styles.addButton}>
         <Text style={styles.addButtonText}>+ Add your own audio</Text>
       </Pressable>
+      {showLinkForm ? (
+        <View style={styles.card}>
+          <Text style={styles.label}>YouTube link</Text>
+          <TextInput
+            value={linkInput}
+            onChangeText={setLinkInput}
+            placeholder="https://www.youtube.com/watch?v=..."
+            placeholderTextColor={colors.textFaint}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            style={styles.input}
+            accessibilityLabel="YouTube link"
+          />
+          <Text style={styles.label}>Title (optional)</Text>
+          <TextInput
+            value={titleInput}
+            onChangeText={setTitleInput}
+            placeholder="Filled in from YouTube if left blank"
+            placeholderTextColor={colors.textFaint}
+            maxLength={120}
+            style={styles.input}
+            accessibilityLabel="Title for this link"
+          />
+          <View style={styles.row}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={addLink}
+              disabled={addingLink}
+              style={styles.smallButton}
+            >
+              <Text style={styles.smallButtonText}>{addingLink ? "Adding…" : "Add"}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={closeLinkForm} hitSlop={8}>
+              <Text style={styles.remove}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setMessage(null);
+            setShowLinkForm(true);
+          }}
+          style={styles.addButton}
+        >
+          <Text style={styles.addButtonText}>+ Add a YouTube link</Text>
+        </Pressable>
+      )}
       {message && <Text style={styles.error}>{message}</Text>}
       <Text style={styles.sectionHeading}>Free YouTube meditations</Text>
     </View>
@@ -126,7 +236,7 @@ export default function MeditationList({ onOpenSettings }: Props) {
         renderItem={({ item }) => (
           <Pressable
             accessibilityRole="link"
-            onPress={() => openMeditation(item)}
+            onPress={() => openLink(item.url)}
             style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
           >
             <Text style={styles.title}>{item.title}</Text>
@@ -167,5 +277,15 @@ const styles = StyleSheet.create({
   },
   addButtonText: { color: colors.accent, fontSize: 16 },
   error: { color: colors.error, fontSize: 14 },
+  label: { color: colors.textSoft, fontSize: 14, marginBottom: 6 },
+  input: {
+    backgroundColor: colors.background,
+    color: colors.text,
+    fontSize: 16,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
   empty: { color: colors.textMuted, fontSize: 16 },
 });

@@ -42,11 +42,32 @@ describe("titleFromFileName", () => {
 });
 
 describe("parseStoredOwn", () => {
-  const good = { id: "own-1", title: "Calm", fileUri: "file:///calm.mp3" };
+  const good = { kind: "file" as const, id: "own-1", title: "Calm", fileUri: "file:///calm.mp3" };
+  const link = {
+    kind: "link" as const,
+    id: "link-1",
+    title: "Sleep video",
+    url: "https://www.youtube.com/watch?v=WnUlGlUGV7E",
+  };
 
   it("keeps valid entries and drops broken ones", () => {
     const raw = JSON.stringify([good, { id: "x" }, null, { ...good, fileUri: "" }]);
     expect(parseStoredOwn(raw)).toEqual([good]);
+  });
+
+  it("keeps saved YouTube links and drops broken ones", () => {
+    const raw = JSON.stringify([
+      link,
+      { ...link, url: "" },
+      { ...link, url: "javascript:alert(1)" },
+      { ...link, kind: "other" },
+    ]);
+    expect(parseStoredOwn(raw)).toEqual([link]);
+  });
+
+  it("reads files saved before links existed (no kind)", () => {
+    const { kind, ...legacy } = good;
+    expect(parseStoredOwn(JSON.stringify([legacy]))).toEqual([good]);
   });
 
   it("returns an empty list for nothing saved or corrupt data", () => {
@@ -57,8 +78,8 @@ describe("parseStoredOwn", () => {
 
   it("round-trips through storage", async () => {
     await AsyncStorage.clear();
-    await saveOwn([good]);
-    expect(await loadOwn()).toEqual([good]);
+    await saveOwn([good, link]);
+    expect(await loadOwn()).toEqual([good, link]);
     expect(await AsyncStorage.getItem(OWN_STORAGE_KEY)).not.toBeNull();
   });
 });
