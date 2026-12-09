@@ -17,6 +17,7 @@ Someone with trouble sleeping who is willing to choose the hours when they want 
 ## Added after v0.1
 
 - **Your own audio:** the user can add an audio file from their own device (MP3, M4A, WAV and similar, up to 100 MB). On a phone the app keeps a copy on that device and plays it inside the app. On the web it lasts until the page is reloaded. Files never leave the device and are never committed to the repo. Own files can be removed.
+- **Your own YouTube links:** the user can paste a YouTube video or playlist link (watch, youtu.be, shorts, live, embed or playlist). It is checked, cleaned up into a standard link, titled from YouTube (or the user's own title), and saved on the device. Links open in YouTube and can be removed.
 
 ## Out of scope
 

@@ -46,6 +46,7 @@ npm test
 4. Change the window any time from **Settings** on the meditation list.
 5. On a phone, the app asks to send notifications when you save. Allow it and you get a daily reminder at the start of your window ("Can't sleep? Tap for a meditation instead of scrolling."). Tapping it opens the meditation list. Changing the window moves the reminder. The web version has no reminder.
 6. To use your own recording, tap **+ Add your own audio** at the top of the list and pick an audio file (MP3, M4A, WAV and similar, up to 100 MB). It appears under **Your meditations** with **Play** and **Remove** buttons. On a phone the app keeps its own copy on the device. On the web it lasts until you reload the page. Your files are never uploaded anywhere.
+7. To add a YouTube video or playlist you like, tap **+ Add a YouTube link**, paste the link (from YouTube's **Share** button) and tap **Add**. The title is filled in from YouTube if you leave it blank. Links are saved on your device, on the phone and the web, and open in YouTube when tapped. Anything that isn't a YouTube video or playlist link is rejected with a message.
 
 Example: with a window of `23:00` to `05:00`, opening the app at 2:10 AM shows "Can't sleep?" and the list; opening it at 2:10 PM shows "It's not night time yet". Typing `25:00` shows "Use 24-hour times like 23:00 and 05:30." instead of saving.
 

@@ -1,10 +1,10 @@
 import * as DocumentPicker from "expo-document-picker";
 import { Directory, File, Paths } from "expo-file-system";
 import { Platform } from "react-native";
-import { checkPickedFile, titleFromFileName, type OwnMeditation } from "./ownMeditations";
+import { checkPickedFile, titleFromFileName, type OwnFile } from "./ownMeditations";
 
 export type AddResult =
-  | { status: "added"; meditation: OwnMeditation }
+  | { status: "added"; meditation: OwnFile }
   | { status: "canceled" }
   | { status: "error"; message: string };
 
@@ -31,7 +31,7 @@ export async function pickOwnAudio(): Promise<AddResult> {
 
   const id = `own-${Date.now()}`;
   const title = titleFromFileName(asset.name);
-  if (!KEEPS_FILES) return { status: "added", meditation: { id, title, fileUri: asset.uri } };
+  if (!KEEPS_FILES) return { status: "added", meditation: { kind: "file", id, title, fileUri: asset.uri } };
 
   try {
     const folder = new Directory(Paths.document, "meditations");
@@ -39,14 +39,14 @@ export async function pickOwnAudio(): Promise<AddResult> {
     const extension = asset.name.includes(".") ? asset.name.slice(asset.name.lastIndexOf(".")) : "";
     const copy = new File(folder, `${id}${extension}`);
     await new File(asset.uri).copy(copy);
-    return { status: "added", meditation: { id, title, fileUri: copy.uri } };
+    return { status: "added", meditation: { kind: "file", id, title, fileUri: copy.uri } };
   } catch {
     return { status: "error", message: "Couldn't save that file on this device." };
   }
 }
 
 /** Delete the app's copy of a file. Missing files are ignored. */
-export function deleteOwnAudio(meditation: OwnMeditation): void {
+export function deleteOwnAudio(meditation: OwnFile): void {
   if (!KEEPS_FILES) return;
   try {
     const file = new File(meditation.fileUri);
