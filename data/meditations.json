@@ -1,5 +1,33 @@
 [
   {
+    "id": "yt-short-sleep-meditation-10-min",
+    "title": "Short Sleep Meditation: Fall Deeply Asleep in 10 Minutes",
+    "source": "YouTube video · My Peace Of Mindfulness · 11 min",
+    "description": "A short guided meditation for when you want to drift off quickly.",
+    "url": "https://www.youtube.com/watch?v=WnUlGlUGV7E"
+  },
+  {
+    "id": "yt-guided-sleep-meditation-20-min",
+    "title": "Guided Sleep Meditation (20 Minutes)",
+    "source": "YouTube video · My Peace Of Mindfulness · 20 min",
+    "description": "A calm 20-minute guided meditation before sleep.",
+    "url": "https://www.youtube.com/watch?v=Ihvfy2YgQb0"
+  },
+  {
+    "id": "yt-release-fearful-thoughts-body-scan",
+    "title": "Release Fearful Thoughts So You Can Sleep",
+    "source": "YouTube video · Relax For A While · 22 min",
+    "description": "A body scan and visualization for letting go of racing thoughts.",
+    "url": "https://www.youtube.com/watch?v=4OEfDZ3Ish8"
+  },
+  {
+    "id": "yt-melt-into-deep-sleep",
+    "title": "Melt Into a Deep Sleep",
+    "source": "YouTube video · Jason Stephenson · 3 hr",
+    "description": "A guided meditation that keeps playing while you fall asleep.",
+    "url": "https://www.youtube.com/watch?v=5MMy8yOs4lY"
+  },
+  {
     "id": "yt-jason-stephenson-fall-asleep-fast",
     "title": "Fall Asleep Fast",
     "source": "YouTube playlist · Jason Stephenson",
@@ -19,26 +47,5 @@
     "source": "YouTube playlist · Peace of Mindfulness",
     "description": "26 guided meditations for falling asleep quickly.",
     "url": "https://www.youtube.com/playlist?list=PLe8n4G3cYFzB27yfUMen57nD4jO23FswA"
-  },
-  {
-    "id": "insight-timer-sleep",
-    "title": "Sleep meditations",
-    "source": "Insight Timer library",
-    "description": "A large free library of guided sleep meditations.",
-    "url": "https://insighttimer.com/meditation-topics/sleep"
-  },
-  {
-    "id": "ucla-guided",
-    "title": "UCLA guided meditations",
-    "source": "UCLA Mindful library",
-    "description": "Free guided audio meditations, including one for sleep.",
-    "url": "https://www.uclahealth.org/uclamindful/guided-meditations"
-  },
-  {
-    "id": "free-mindfulness",
-    "title": "Free mindfulness recordings",
-    "source": "The Free Mindfulness Project library",
-    "description": "Free guided recordings, including body scans and breathing.",
-    "url": "https://www.freemindfulness.org/download"
   }
 ]

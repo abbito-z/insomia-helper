@@ -42,7 +42,7 @@ npm test
 
 1. On first launch the app asks for your night window in 24-hour time, for example start `23:00` and end `05:00`. Windows that cross midnight work.
 2. Open the app (or switch back to it) during that window: the first screen is the meditation list.
-3. Tap a meditation to open its YouTube playlist or library. Outside the window, the app shows a short "not night time" screen with **Browse anyway** and **Change night window** buttons.
+3. Tap a meditation to open its YouTube video or playlist. Outside the window, the app shows a short "not night time" screen with **Browse anyway** and **Change night window** buttons.
 4. Change the window any time from **Settings** on the meditation list.
 5. On a phone, the app asks to send notifications when you save. Allow it and you get a daily reminder at the start of your window ("Can't sleep? Tap for a meditation instead of scrolling."). Tapping it opens the meditation list. Changing the window moves the reminder. The web version has no reminder.
 6. To use your own recording, tap **+ Add your own audio** at the top of the list and pick an audio file (MP3, M4A, WAV and similar, up to 100 MB). It appears under **Your meditations** with **Play** and **Remove** buttons. On a phone the app keeps its own copy on the device. On the web it lasts until you reload the page. Your files are never uploaded anywhere.

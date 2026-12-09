@@ -104,7 +104,7 @@ export default function MeditationList({ onOpenSettings }: Props) {
         <Text style={styles.addButtonText}>+ Add your own audio</Text>
       </Pressable>
       {message && <Text style={styles.error}>{message}</Text>}
-      <Text style={styles.sectionHeading}>Free meditation libraries</Text>
+      <Text style={styles.sectionHeading}>Free YouTube meditations</Text>
     </View>
   );
 
