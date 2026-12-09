@@ -20,6 +20,13 @@ export function seekTarget(x: number, width: number, duration: number): number |
   return Math.min(Math.max(x / width, 0), 1) * duration;
 }
 
+/** Jump forward or back by `delta` seconds, staying inside the audio. */
+export function skipBy(currentTime: number, duration: number, delta: number): number | null {
+  if (!(duration > 0)) return null;
+  const from = Number.isFinite(currentTime) ? currentTime : 0;
+  return Math.min(Math.max(from + delta, 0), duration);
+}
+
 /**
  * True when the audio has played to the end, so pressing Play should start
  * it over instead of doing nothing.
