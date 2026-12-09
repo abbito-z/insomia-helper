@@ -1,4 +1,16 @@
-import { formatTime, isAtEnd, progressOf, seekTarget } from "./playback";
+import { formatTime, isAtEnd, progressOf, seekTarget, skipBy } from "./playback";
+
+describe("skipBy", () => {
+  it("moves by the given seconds, staying inside the audio", () => {
+    expect(skipBy(30, 120, 15)).toBe(45);
+    expect(skipBy(10, 120, -15)).toBe(0);
+    expect(skipBy(110, 120, 15)).toBe(120);
+  });
+
+  it("does nothing until the length is known", () => {
+    expect(skipBy(30, 0, 15)).toBeNull();
+  });
+});
 
 describe("progressOf", () => {
   it("is the fraction played, kept between 0 and 1", () => {

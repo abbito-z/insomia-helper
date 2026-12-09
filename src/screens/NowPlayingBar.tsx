@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { formatTime } from "../playback";
+import { formatTime, skipBy } from "../playback";
 import { colors } from "../theme";
 import ProgressBar from "./ProgressBar";
 
@@ -10,6 +10,7 @@ type Props = {
   duration: number;
   onTogglePlay: () => void;
   onSeek: (seconds: number) => void;
+  onScrub: (seconds: number | null) => void;
   onStop: () => void;
 };
 
@@ -21,14 +22,28 @@ export default function NowPlayingBar({
   duration,
   onTogglePlay,
   onSeek,
+  onScrub,
   onStop,
 }: Props) {
+  function skip(delta: number) {
+    const target = skipBy(currentTime, duration, delta);
+    if (target !== null) onSeek(target);
+  }
+
   return (
     <View style={styles.bar} accessibilityLabel={`Now playing: ${title}`}>
       <View style={styles.progress}>
-        <ProgressBar currentTime={currentTime} duration={duration} onSeek={onSeek} />
+        <ProgressBar currentTime={currentTime} duration={duration} onSeek={onSeek} onScrub={onScrub} />
       </View>
       <View style={styles.row}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back 15 seconds"
+          onPress={() => skip(-15)}
+          hitSlop={8}
+        >
+          <Text style={styles.skip}>−15s</Text>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={playing ? `Pause ${title}` : `Play ${title}`}
@@ -36,6 +51,14 @@ export default function NowPlayingBar({
           style={styles.playButton}
         >
           <Text style={styles.playText}>{playing ? "Pause" : "Play"}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Forward 15 seconds"
+          onPress={() => skip(15)}
+          hitSlop={8}
+        >
+          <Text style={styles.skip}>+15s</Text>
         </Pressable>
         <View style={styles.info}>
           <Text style={styles.title} numberOfLines={1}>
@@ -67,11 +90,12 @@ const styles = StyleSheet.create({
     paddingBottom: 28,
   },
   progress: { marginBottom: 6 },
-  row: { flexDirection: "row", alignItems: "center", gap: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
   playButton: { backgroundColor: colors.accent, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 18 },
   playText: { color: colors.background, fontSize: 16, fontWeight: "600" },
   info: { flex: 1 },
   title: { color: colors.text, fontSize: 16, fontWeight: "500" },
   time: { color: colors.textMuted, fontSize: 13, marginTop: 2 },
   stop: { color: colors.textMuted, fontSize: 15 },
+  skip: { color: colors.accent, fontSize: 15, fontWeight: "500" },
 });

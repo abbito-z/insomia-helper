@@ -31,12 +31,15 @@ export default function MeditationList({ onOpenSettings }: Props) {
   const [own, setOwn] = useState<OwnMeditation[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  // Time under the finger while a progress bar is being dragged.
+  const [scrubTime, setScrubTime] = useState<number | null>(null);
   const [showLinkForm, setShowLinkForm] = useState(false);
   const [linkInput, setLinkInput] = useState("");
   const [titleInput, setTitleInput] = useState("");
   const [addingLink, setAddingLink] = useState(false);
   const player = useAudioPlayer();
   const status = useAudioPlayerStatus(player);
+  const shownTime = scrubTime ?? status.currentTime;
 
   useEffect(() => {
     // Play even when the phone's silent switch is on.
@@ -158,9 +161,9 @@ export default function MeditationList({ onOpenSettings }: Props) {
             <Text style={styles.source}>Your file{KEEPS_FILES ? "" : " (until you reload the page)"}</Text>
             {isLoaded && (
               <View style={styles.cardProgress}>
-                <ProgressBar currentTime={status.currentTime} duration={status.duration} onSeek={seek} />
+                <ProgressBar currentTime={shownTime} duration={status.duration} onSeek={seek} onScrub={setScrubTime} />
                 <View style={styles.times}>
-                  <Text style={styles.time}>{formatTime(status.currentTime)}</Text>
+                  <Text style={styles.time}>{formatTime(shownTime)}</Text>
                   <Text style={styles.time}>{status.duration > 0 ? formatTime(status.duration) : "--:--"}</Text>
                 </View>
               </View>
@@ -275,10 +278,11 @@ export default function MeditationList({ onOpenSettings }: Props) {
         <NowPlayingBar
           title={nowPlaying.title}
           playing={status.playing}
-          currentTime={status.currentTime}
+          currentTime={shownTime}
           duration={status.duration}
           onTogglePlay={() => togglePlay(nowPlaying)}
           onSeek={seek}
+          onScrub={setScrubTime}
           onStop={stopPlaying}
         />
       )}
