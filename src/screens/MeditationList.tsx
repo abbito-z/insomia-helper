@@ -4,6 +4,9 @@ import { Alert, FlatList, Linking, Pressable, StyleSheet, Text, TextInput, View 
 import { loadMeditations } from "../meditations";
 import { deleteOwnAudio, KEEPS_FILES, pickOwnAudio } from "../ownAudioFiles";
 import { loadOwn, saveOwn, type OwnFile, type OwnMeditation } from "../ownMeditations";
+import { formatTime, isAtEnd } from "../playback";
+import NowPlayingBar from "./NowPlayingBar";
+import ProgressBar from "./ProgressBar";
 import { colors } from "../theme";
 import { fallbackTitle, fetchYouTubeTitle, parseYouTubeLink } from "../youtubeLinks";
 
@@ -78,20 +81,31 @@ export default function MeditationList({ onOpenSettings }: Props) {
   }
 
   async function removeOwn(item: OwnMeditation) {
-    if (playingId === item.id) {
-      player.pause();
-      setPlayingId(null);
-    }
+    if (playingId === item.id) stopPlaying();
     if (item.kind === "file") deleteOwnAudio(item);
     await updateOwn(own.filter((m) => m.id !== item.id));
+  }
+
+  function stopPlaying() {
+    player.pause();
+    setPlayingId(null);
+  }
+
+  function seek(seconds: number) {
+    player.seekTo(seconds).catch(() => setMessage("Couldn't jump to that point."));
   }
 
   function togglePlay(item: OwnFile) {
     setMessage(null);
     try {
       if (playingId === item.id) {
-        if (status.playing) player.pause();
-        else player.play();
+        if (status.playing) {
+          player.pause();
+        } else {
+          // Finished files start over instead of staying stuck at the end.
+          if (isAtEnd(status.currentTime, status.duration, status.didJustFinish)) player.seekTo(0);
+          player.play();
+        }
         return;
       }
       player.replace({ uri: item.fileUri });
@@ -101,6 +115,8 @@ export default function MeditationList({ onOpenSettings }: Props) {
       setMessage("Couldn't play that file. Try removing it and adding it again.");
     }
   }
+
+  const nowPlaying = own.find((m): m is OwnFile => m.kind === "file" && m.id === playingId) ?? null;
 
   const ownSection = (
     <View style={styles.ownSection}>
@@ -134,11 +150,21 @@ export default function MeditationList({ onOpenSettings }: Props) {
             </View>
           );
         }
-        const isPlaying = playingId === item.id && status.playing;
+        const isLoaded = playingId === item.id;
+        const isPlaying = isLoaded && status.playing;
         return (
           <View key={item.id} style={styles.card}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.source}>Your file{KEEPS_FILES ? "" : " (until you reload the page)"}</Text>
+            {isLoaded && (
+              <View style={styles.cardProgress}>
+                <ProgressBar currentTime={status.currentTime} duration={status.duration} onSeek={seek} />
+                <View style={styles.times}>
+                  <Text style={styles.time}>{formatTime(status.currentTime)}</Text>
+                  <Text style={styles.time}>{status.duration > 0 ? formatTime(status.duration) : "--:--"}</Text>
+                </View>
+              </View>
+            )}
             <View style={styles.row}>
               <Pressable
                 accessibilityRole="button"
@@ -230,7 +256,7 @@ export default function MeditationList({ onOpenSettings }: Props) {
       <FlatList
         data={meditations}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, nowPlaying && styles.listWithBar]}
         ListHeaderComponent={ownSection}
         ListEmptyComponent={<Text style={styles.empty}>No meditations found.</Text>}
         renderItem={({ item }) => (
@@ -245,6 +271,17 @@ export default function MeditationList({ onOpenSettings }: Props) {
           </Pressable>
         )}
       />
+      {nowPlaying && (
+        <NowPlayingBar
+          title={nowPlaying.title}
+          playing={status.playing}
+          currentTime={status.currentTime}
+          duration={status.duration}
+          onTogglePlay={() => togglePlay(nowPlaying)}
+          onSeek={seek}
+          onStop={stopPlaying}
+        />
+      )}
     </View>
   );
 }
@@ -256,6 +293,10 @@ const styles = StyleSheet.create({
   settings: { color: colors.accent, fontSize: 16 },
   subheading: { color: colors.textMuted, fontSize: 16, marginTop: 4, marginBottom: 16 },
   list: { paddingBottom: 32, gap: 12 },
+  listWithBar: { paddingBottom: 140 },
+  cardProgress: { marginTop: 10 },
+  times: { flexDirection: "row", justifyContent: "space-between" },
+  time: { color: colors.textMuted, fontSize: 12 },
   ownSection: { gap: 12 },
   sectionHeading: { color: colors.textSoft, fontSize: 14, fontWeight: "600", textTransform: "uppercase", marginTop: 4 },
   card: { backgroundColor: colors.card, borderRadius: 12, padding: 16 },
